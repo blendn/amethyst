@@ -1,49 +1,39 @@
 import { useState } from "react";
 import { Field } from "../../components/Field";
+import { Modal } from "../../components/Modal";
 
 type FolderEditorProps = {
+  mode: "create" | "rename";
+  initialName?: string;
   busy: boolean;
+  error: string;
   onCancel: () => void;
   onSave: (name: string) => void;
 };
 
-export function FolderEditor({ busy, onCancel, onSave }: FolderEditorProps) {
-  const [name, setName] = useState("");
+export function FolderEditor({
+  mode,
+  initialName = "",
+  busy,
+  error,
+  onCancel,
+  onSave,
+}: FolderEditorProps) {
+  const [name, setName] = useState(initialName);
+  const action = mode === "create" ? "Create folder" : "Rename folder";
 
   return (
-    <div
-      className="modal-backdrop"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onCancel();
-      }}
+    <Modal
+      className="folder-modal"
+      eyebrow="ENCRYPTED FOLDER"
+      title={mode === "create" ? "New folder" : "Rename folder"}
+      error={error}
+      submitLabel={busy ? "Encrypting…" : action}
+      submitDisabled={busy || !name.trim()}
+      onCancel={onCancel}
+      onSubmit={() => onSave(name)}
     >
-      <form
-        className="card folder-modal"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void onSave(name);
-        }}
-      >
-        <div className="modal-title">
-          <div>
-            <span className="eyebrow">ENCRYPTED FOLDER</span>
-            <h2>New folder</h2>
-          </div>
-          <button type="button" className="icon-button" onClick={onCancel}>
-            ×
-          </button>
-        </div>
-        <Field label="Folder name" value={name} onChange={setName} autoFocus />
-        <div className="modal-actions">
-          <button type="button" className="secondary" onClick={onCancel}>
-            Cancel
-          </button>
-          <button className="primary compact" disabled={busy || !name.trim()}>
-            {busy ? "Encrypting…" : "Create folder"}
-          </button>
-        </div>
-      </form>
-    </div>
+      <Field label="Folder name" value={name} onChange={setName} autoFocus />
+    </Modal>
   );
 }

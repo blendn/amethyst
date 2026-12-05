@@ -19,6 +19,29 @@ export type SessionData = {
 
 type ApiErrorBody = { error?: string; message?: string };
 
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string | undefined,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+/**
+ * True when the server rejected a write because the object no longer matches
+ * the revision this client last saw (changed or deleted in another session).
+ */
+export function isStaleWrite(error: unknown): error is ApiError {
+  return (
+    error instanceof ApiError &&
+    ((error.status === 409 && error.code === "revision_conflict") ||
+      (error.status === 404 && error.code === "object_not_found"))
+  );
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api/v1${path}`, {
     credentials: "include",
@@ -27,7 +50,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   });
   if (!response.ok) {
     const body = (await response.json().catch(() => ({}))) as ApiErrorBody;
-    throw new Error(body.message ?? `Request failed (${response.status}).`);
+    throw new ApiError(
+      response.status,
+      body.error,
+      body.message ?? `Request failed (${response.status}).`,
+    );
   }
   if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;

@@ -17,10 +17,15 @@ Temporary demo choices are not an approval of the protocol for production use.
 - Lock and unlock without storing the unwrapped key
 - Automatic locking after five minutes of inactivity
 - Create, read, update, and delete encrypted login entries
-- Encrypted folders with entry assignment and folder filtering
+- Encrypted folders with entry assignment, renaming, and folder filtering
 - Favorites with quick toggling and a dedicated filtered view
 - Local search and cryptographically secure password generation
-- Cookie sessions, PostgreSQL persistence, and optimistic revisions
+- Entry icons drawn locally as monograms; saved hostnames are never sent to
+  favicon or icon services
+- Phone layouts with a folders-and-favorites drawer and a per-entry actions menu
+- Cookie sessions, PostgreSQL persistence, and optimistic revisions: a save
+  based on a stale revision is rejected, the vault reloads, and the open draft
+  is kept for an explicit re-save
 
 ## Run locally
 
@@ -65,8 +70,9 @@ docker compose -f docker-compose.test.yml up --detach --wait
 TEST_DATABASE_URL=postgres://amethyst:amethyst_test@127.0.0.1:55432/amethyst_test npm run test:integration
 ```
 
-For the browser journey, install Chromium once and run Playwright against the same
-ephemeral database:
+For the browser journeys (desktop plus Pixel 7 and iPhone SE viewports emulated
+in Chromium), install Chromium once and run Playwright against the same ephemeral
+database:
 
 ```bash
 npx playwright install chromium

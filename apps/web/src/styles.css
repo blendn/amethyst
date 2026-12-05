@@ -380,7 +380,7 @@ main {
 }
 .folder-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 27px;
+  grid-template-columns: minmax(0, 1fr) 27px 27px;
   align-items: center;
 }
 .folder-row > button:first-child {
@@ -388,18 +388,54 @@ main {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.folder-row .folder-delete {
+.folder-row .folder-action {
   width: 27px;
   padding: 6px;
   text-align: center;
   opacity: 0;
 }
-.folder-row:hover .folder-delete,
-.folder-delete:focus-visible {
+.folder-row:hover .folder-action,
+.folder-row:focus-within .folder-action {
   opacity: 1;
+}
+.folder-action:hover {
+  color: var(--text) !important;
 }
 .folder-delete:hover {
   color: var(--danger) !important;
+}
+@media (hover: none) {
+  .folder-row .folder-action {
+    opacity: 1;
+  }
+}
+.mobile-nav-bar {
+  display: none;
+}
+.nav-toggle {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text-soft);
+  font-weight: 600;
+  text-align: left;
+}
+.nav-toggle::after {
+  content: "▾";
+  margin-left: auto;
+  color: var(--muted);
+}
+.nav-toggle[aria-expanded="true"] {
+  border-color: var(--amethyst);
+}
+.nav-toggle[aria-expanded="true"]::after {
+  content: "▴";
 }
 .folder-empty {
   color: var(--muted-dim);
@@ -475,6 +511,7 @@ main {
   background: var(--surface-raised);
 }
 .entry-icon {
+  --icon-hue: 285;
   width: 40px;
   height: 40px;
   border-radius: 8px;
@@ -482,14 +519,15 @@ main {
   place-items: center;
   overflow: hidden;
   background: var(--amethyst-soft);
+  background: oklch(0.34 0.07 var(--icon-hue));
   color: var(--amethyst-text);
+  color: oklch(0.9 0.08 var(--icon-hue));
   font-weight: 700;
+  user-select: none;
 }
-.entry-icon img {
-  width: 24px;
-  height: 24px;
-  display: block;
-  object-fit: contain;
+:root[data-theme="light"] .entry-icon {
+  background: oklch(0.93 0.045 var(--icon-hue));
+  color: oklch(0.42 0.12 var(--icon-hue));
 }
 .entry-summary {
   display: grid;
@@ -528,6 +566,44 @@ main {
 }
 .icon-button.danger:hover {
   color: var(--danger);
+}
+.entry-actions-menu {
+  display: none;
+  position: relative;
+}
+.actions-menu-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 5;
+  min-width: 170px;
+  display: grid;
+  padding: 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: 0 14px 34px var(--shadow);
+}
+.actions-menu-list button {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-soft);
+  padding: 11px 12px;
+  text-align: left;
+}
+.actions-menu-list button:hover,
+.actions-menu-list button:focus {
+  outline: none;
+  background: var(--amethyst-soft);
+  color: var(--amethyst-text);
+}
+.actions-menu-list button.danger {
+  color: var(--danger);
+}
+.actions-menu-list button.danger:hover,
+.actions-menu-list button.danger:focus {
+  background: var(--danger-bg);
 }
 .empty {
   text-align: center;
@@ -613,15 +689,40 @@ main {
 @media (max-width: 820px) {
   .vault-layout {
     grid-template-columns: 1fr;
+    align-content: start;
+  }
+  .mobile-nav-bar {
+    display: block;
+    padding: 18px clamp(24px, 5vw, 70px) 0;
   }
   .vault-layout aside {
     display: none;
+    gap: 18px;
+    margin: 8px clamp(24px, 5vw, 70px) 0;
+    padding: 14px 10px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+  }
+  .vault-layout.nav-open aside {
+    display: flex;
+  }
+  .folder-row .folder-action {
+    opacity: 1;
+  }
+  .vault-main {
+    padding-top: 24px;
   }
   .entry {
-    grid-template-columns: 42px 1fr 32px 32px 32px 32px;
+    grid-template-columns: 42px minmax(0, 1fr) 32px 32px 32px 32px;
   }
   .entry code {
     display: none;
+  }
+  .entry code.revealed {
+    display: block;
+    grid-row: 2;
+    grid-column: 2 / -1;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -634,6 +735,12 @@ main {
   }
   .auth-card {
     padding: 22px;
+  }
+  .mobile-nav-bar {
+    padding: 16px 16px 0;
+  }
+  .vault-layout aside {
+    margin: 8px 16px 0;
   }
   .vault-main {
     padding: 25px 16px;
@@ -649,9 +756,13 @@ main {
     grid-template-columns: 1fr;
   }
   .entry {
+    grid-template-columns: 42px minmax(0, 1fr) 32px 32px;
     padding: 11px;
   }
-  .entry .danger {
+  .entry-inline-action {
     display: none;
+  }
+  .entry-actions-menu {
+    display: block;
   }
 }
